@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ShowcaseItem, SHOWCASE_ITEMS } from '../data/portfolioData';
-import { Play, ZoomIn, Film, Image as ImageIcon, Plus, Sparkles, Video, Check } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { Play, ZoomIn, Film, Image as ImageIcon } from 'lucide-react';
+import { motion } from 'motion/react';
 
 interface ShowcaseSectionProps {
   onSelectMedia: (item: ShowcaseItem) => void;
@@ -14,47 +14,8 @@ const resolveUrl = (url?: string) => {
 };
 
 export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onSelectMedia }) => {
-  const [items, setItems] = useState<ShowcaseItem[]>(SHOWCASE_ITEMS);
+  const items = SHOWCASE_ITEMS;
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
-
-  // Custom Media Ingest Form state
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newUrl, setNewUrl] = useState('');
-  const [newType, setNewType] = useState<'video' | 'still'>('video');
-  const [newTag, setNewTag] = useState('CUSTOM MEDIA');
-  const [formSuccess, setFormSuccess] = useState(false);
-
-  const handleAddMedia = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim() || !newUrl.trim()) return;
-
-    const isVid = newType === 'video';
-    const newItem: ShowcaseItem = {
-      id: `custom-${Date.now()}`,
-      title: newTitle.toUpperCase(),
-      category: isVid ? 'video' : 'still',
-      tag: newTag.toUpperCase() || 'CUSTOM MEDIA',
-      year: '2026',
-      thumbnail: isVid ? 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=1200&auto=format&fit=crop' : newUrl,
-      mediaUrl: newUrl,
-      isVideo: isVid,
-      duration: isVid ? 'CUSTOM' : undefined,
-      resolution: 'HIGH-RES',
-      software: ['Custom Ingest'],
-      client: 'User Upload',
-      description: `Custom ${isVid ? 'video file' : 'high-res image'} embedded into portfolio showcase vault.`
-    };
-
-    setItems([newItem, ...items]);
-    setNewTitle('');
-    setNewUrl('');
-    setFormSuccess(true);
-    setTimeout(() => {
-      setFormSuccess(false);
-      setShowAddForm(false);
-    }, 1500);
-  };
 
   return (
     <section id="showcase" className="bg-[#050505] py-20 md:py-28 border-b border-neutral-900 relative">
@@ -72,121 +33,16 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onSelectMedia 
           </div>
         </div>
 
-        {/* Headline & Action Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <div className="space-y-2 max-w-xl">
-            <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black font-display tracking-tight uppercase leading-[0.88]">
-              <span className="text-white block">MOTION &amp;</span>
-              <span className="text-[#FF3E14] block">STILLS.</span>
-            </h2>
-            <p className="text-xs sm:text-sm font-mono-code text-neutral-400 leading-relaxed pt-2">
-              Curated kinetic sequences, high-framerate commercial cuts, 3D texturing renders and high-resolution stills.
-            </p>
-          </div>
-
-          {/* Action Bar */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowAddForm(!showAddForm)}
-              className={`px-4 py-2 text-xs font-mono-code uppercase font-bold border transition-colors flex items-center gap-1.5 ${showAddForm
-                ? 'bg-neutral-900 text-white border-neutral-700'
-                : 'bg-black text-[#FF3E14] border-[#FF3E14]/60 hover:bg-[#FF3E14] hover:text-black'
-                }`}
-            >
-              <Plus size={14} className={showAddForm ? 'rotate-45 transition-transform' : ''} />
-              <span>{showAddForm ? 'CLOSE INGEST' : 'ADD MEDIA'}</span>
-            </button>
-          </div>
+        {/* Headline */}
+        <div className="space-y-2 max-w-xl">
+          <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black font-display tracking-tight uppercase leading-[0.88]">
+            <span className="text-white block">MOTION &amp;</span>
+            <span className="text-[#FF3E14] block">STILLS.</span>
+          </h2>
+          <p className="text-xs sm:text-sm font-mono-code text-neutral-400 leading-relaxed pt-2">
+            Curated kinetic sequences, high-framerate commercial cuts, 3D texturing renders and high-resolution stills.
+          </p>
         </div>
-
-        {/* Quick Add Custom Media Form */}
-        <AnimatePresence>
-          {showAddForm && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              <form
-                onSubmit={handleAddMedia}
-                className="bg-[#0A0A0A] border border-[#FF3E14]/40 p-6 sm:p-8 space-y-5"
-              >
-                <div className="flex items-center justify-between border-b border-neutral-900 pb-3">
-                  <div className="flex items-center gap-2 text-xs font-mono-code text-white">
-                    <Sparkles size={14} className="text-[#FF3E14]" />
-                    <span className="font-bold uppercase tracking-wider">DIRECT SHOWCASE INGESTION</span>
-                  </div>
-                  <span className="text-[10px] font-mono-code text-neutral-400 uppercase">
-                    EMBED VIDEO OR IMAGE LINK
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono-code">
-                  <div className="space-y-1.5">
-                    <label className="text-neutral-400 block uppercase">MEDIA TITLE</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. CYBERPUNK 2026 CUT"
-                      value={newTitle}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      required
-                      className="w-full bg-black border border-neutral-800 focus:border-[#FF3E14] px-3.5 py-2.5 text-white outline-none"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-neutral-400 block uppercase">MEDIA TYPE</label>
-                    <select
-                      value={newType}
-                      onChange={(e) => setNewType(e.target.value as 'video' | 'still')}
-                      className="w-full bg-black border border-neutral-800 focus:border-[#FF3E14] px-3.5 py-2.5 text-white outline-none cursor-pointer"
-                    >
-                      <option value="video">VIDEO (.MP4 / STREAM)</option>
-                      <option value="still">STILL IMAGE (.JPG / .PNG)</option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-neutral-400 block uppercase">CATEGORY TAG</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. COMMERCIAL REEL"
-                      value={newTag}
-                      onChange={(e) => setNewTag(e.target.value)}
-                      className="w-full bg-black border border-neutral-800 focus:border-[#FF3E14] px-3.5 py-2.5 text-white outline-none"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-neutral-400 block uppercase">DIRECT URL</label>
-                    <input
-                      type="url"
-                      placeholder="https://.../video.mp4 or image.jpg"
-                      value={newUrl}
-                      onChange={(e) => setNewUrl(e.target.value)}
-                      required
-                      className="w-full bg-black border border-neutral-800 focus:border-[#FF3E14] px-3.5 py-2.5 text-white outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-[11px] font-mono-code text-neutral-400">
-                    Supports direct MP4 links, Unsplash images, or hosted visual assets.
-                  </span>
-                  <button
-                    type="submit"
-                    className="bg-[#FF3E14] text-black font-mono-code font-bold text-xs uppercase px-6 py-2.5 hover:bg-white transition-colors flex items-center gap-1.5"
-                  >
-                    {formSuccess ? <Check size={14} /> : <Plus size={14} />}
-                    <span>{formSuccess ? 'ADDED TO VAULT!' : 'INSERT INTO SHOWCASE'}</span>
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* Media Showcase Masonry Grid */}
         <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 [column-fill:_balance]">

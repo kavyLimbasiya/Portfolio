@@ -12,6 +12,7 @@ export interface ProfileConfig {
     github: string;
     instagram: string;
     linkedin: string;
+    itchio: string;
   };
 }
 
@@ -34,6 +35,7 @@ export const PROFILE_CONFIG: ProfileConfig = {
     github: 'https://github.com/kavyLimbasiya',
     instagram: 'https://www.instagram.com/kavy_0269?utm_source=ig_web_button_share_sheet&igsi=ZDNlZDc0MzIxNw==',
     linkedin: 'https://www.linkedin.com/in/kavy-limbasiya-a48b923b1/',
+    itchio: 'https://limbasiyakavy.itch.io/',
   },
 };
 
